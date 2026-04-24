@@ -1,0 +1,50 @@
+version: '3.8'
+
+services:
+  srv-centos:
+    image: centos:7
+    container_name: servidor-centos
+    command: tail -f /dev/null # Mantém o contêiner ligado
+    networks:
+      - rede-privada-1
+    volumes:
+      - dados-centos:/data
+    depends_on:
+      - db-maria
+
+  db-maria:
+    image: mariadb:latest
+    container_name: banco-maria
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+    networks:
+      - rede-privada-1
+
+  srv-ubuntu:
+    image: ubuntu:latest
+    container_name: servidor-ubuntu
+    command: tail -f /dev/null
+    networks:
+      - rede-privada-2
+    volumes:
+      - dados-ubuntu:/data
+    depends_on:
+      - db-postgres
+
+  db-postgres:
+    image: postgres:latest
+    container_name: banco-postgres
+    environment:
+      POSTGRES_PASSWORD: root
+    networks:
+      - rede-privada-2
+
+networks:
+  rede-privada-1:
+    driver: bridge
+  rede-privada-2:
+    driver: bridge
+
+volumes:
+  dados-centos:
+  dados-ubuntu:
